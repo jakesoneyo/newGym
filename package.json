@@ -21,7 +21,8 @@
     "db:bootstrap:newgym": "bash scripts/bootstrap-newgym-schema.sh",
     "migration:add-physical-info": "node -e \"require('dotenv').config(); const { execSync } = require('child_process'); const url = process.env.DATABASE_URL || `postgresql://${process.env.DB_USERNAME}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT || 5432}/${process.env.DB_NAME}`; execSync(`psql \\\"${url}\\\" -f database/migrations/add_member_physical_info.sql`, { stdio: 'inherit' });\"",
     "generate:entities": "node scripts/generate-entities.js",
-    "seed:admin": "ts-node -r dotenv/config scripts/seed-admin.ts"
+    "seed:admin": "ts-node -r dotenv/config scripts/seed-admin.ts",
+    "seed:demo": "node -r dotenv/config database/seeds/seed-demo.js"
   },
   "keywords": [
     "nestjs",
