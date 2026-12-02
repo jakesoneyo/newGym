@@ -188,20 +188,6 @@ export class WorkoutRecordsController {
 		return ApiResponseHelper.success(result, "운동 기록 목록 조회 성공");
 	}
 
-	@Get(":id")
-	@MemberIdParam()
-	@ApiParam({ name: "id", description: "운동 기록 ID (UUID)" })
-	@ApiOperation({ summary: "운동 기록 상세 조회", description: "특정 운동 기록의 상세 정보를 조회합니다." })
-	@ApiResponse({ status: 200, description: "운동 기록 조회 성공" })
-	@ApiResponse({ status: 404, description: "운동 기록을 찾을 수 없습니다" })
-	async getWorkoutRecord(
-		@Param("memberId") memberId: string,
-		@Param("id") id: string,
-	) {
-		const record = await this.workoutRecordsService.findOne(id, { memberId });
-		return ApiResponseHelper.success(record, "운동 기록 조회 성공");
-	}
-
 	@Post()
 	@HttpCode(HttpStatus.CREATED)
 	@AdminTrainerRoles()
@@ -291,6 +277,21 @@ export class WorkoutRecordsController {
 	) {
 		const result = await this.workoutRecordsService.getStrengthProgress(memberId, exerciseName);
 		return ApiResponseHelper.success(result, "근력 발달 과정 조회 성공");
+	}
+
+	// 반드시 정적 경로(one-rep-max 등) 뒤에 선언: 앞에 두면 ':id'가 'one-rep-max'를 UUID로 가로채 404가 난다
+	@Get(":id")
+	@MemberIdParam()
+	@ApiParam({ name: "id", description: "운동 기록 ID (UUID)" })
+	@ApiOperation({ summary: "운동 기록 상세 조회", description: "특정 운동 기록의 상세 정보를 조회합니다." })
+	@ApiResponse({ status: 200, description: "운동 기록 조회 성공" })
+	@ApiResponse({ status: 404, description: "운동 기록을 찾을 수 없습니다" })
+	async getWorkoutRecord(
+		@Param("memberId") memberId: string,
+		@Param("id") id: string,
+	) {
+		const record = await this.workoutRecordsService.findOne(id, { memberId });
+		return ApiResponseHelper.success(record, "운동 기록 조회 성공");
 	}
 }
 
