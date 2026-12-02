@@ -528,6 +528,7 @@ export class AuthService {
     const payload = {
       sub: user.id,
       email: user.email,
+      name: user.name, // 새로고침 시 프론트가 JWT 디코드로 사용자 복원하므로 이름도 포함(없으면 마이페이지에 '-')
       role: user.role,
       isApproved: user.isApproved, // 프론트엔드에서 승인 상태 확인용
     };
