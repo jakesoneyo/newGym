@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, MoreThan, In, IsNull } from "typeorm";
+import { Repository, MoreThan, Between, In, IsNull } from "typeorm";
 import { AbilitySnapshot } from "../../entities/ability-snapshot.entity";
 import { Member } from "../../entities/member.entity";
 import { Assessment } from "../../entities/assessment.entity";
@@ -142,9 +142,10 @@ export class InsightsService {
 			order: { assessedAt: "DESC" },
 		});
 
+		// 지난주는 [14일 전, 7일 전) 구간만 — 상한이 없으면 이번 주 스냅샷이 섞여 변화량이 항상 0에 수렴
 		const lastWeekSnapshots = await this.abilitySnapshotRepository.find({
 			where: {
-				assessedAt: MoreThan(lastWeekStart),
+				assessedAt: Between(lastWeekStart, thisWeekStart),
 			},
 			order: { assessedAt: "DESC" },
 		});

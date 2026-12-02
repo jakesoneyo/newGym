@@ -26,18 +26,20 @@ describe("InsightsService", () => {
   let memberRepository: ReturnType<typeof createRepositoryMock>;
   let membershipRepository: ReturnType<typeof createRepositoryMock>;
   let assessmentRepository: ReturnType<typeof createRepositoryMock>;
+  let snapshotRepository: ReturnType<typeof createRepositoryMock>;
 
   beforeEach(async () => {
     memberRepository = createRepositoryMock();
     membershipRepository = createRepositoryMock();
     assessmentRepository = createRepositoryMock();
+    snapshotRepository = createRepositoryMock();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         InsightsService,
         {
           provide: getRepositoryToken(AbilitySnapshot),
-          useValue: createRepositoryMock(),
+          useValue: snapshotRepository,
         },
         { provide: getRepositoryToken(Member), useValue: memberRepository },
         {
@@ -56,6 +58,18 @@ describe("InsightsService", () => {
     }).compile();
 
     service = module.get(InsightsService);
+  });
+
+  describe("getWeeklySummary", () => {
+    it("지난주 조회는 이번 주 구간과 겹치지 않도록 상한이 있는 Between 이다", async () => {
+      snapshotRepository.find.mockResolvedValue([]);
+
+      await service.getWeeklySummary();
+
+      const [thisWeekQuery, lastWeekQuery] = snapshotRepository.find.mock.calls;
+      expect(thisWeekQuery[0].where.assessedAt.type).toBe("moreThan");
+      expect(lastWeekQuery[0].where.assessedAt.type).toBe("between");
+    });
   });
 
   describe("getCenterDashboard", () => {
